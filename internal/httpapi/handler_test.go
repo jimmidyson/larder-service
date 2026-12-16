@@ -83,3 +83,28 @@ func TestInvalidRequests(t *testing.T) {
 		t.Fatalf("an unknown field: %s, %s", resp.Status, resp.Header.Get("Content-Type"))
 	}
 }
+
+func TestConsumeMoreThanLeft(t *testing.T) {
+	c, _ := serve(t)
+	ctx := context.Background()
+	eggs, err := c.Create(ctx, larder.NewItem{Name: "Eggs", Quantity: 6, Unit: larder.UnitPiece})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = c.Consume(ctx, eggs.ID, 10)
+	wantProblem(t, err, http.StatusBadRequest, problemInvalid)
+	var p *larder.Problem
+	if !errors.As(err, &p) || !strings.Contains(p.Detail, "6") {
+		t.Fatalf("detail: %v", err)
+	}
+	if got, err := c.Get(ctx, eggs.ID); err != nil || got.Quantity != 6 {
+		t.Fatalf("Get: %+v, %v", got, err)
+	}
+	left, err := c.Consume(ctx, eggs.ID, 6)
+	if err != nil || left.Quantity != 0 {
+		t.Fatalf("Consume: %+v, %v", left, err)
+	}
+	if got, err := c.Get(ctx, eggs.ID); err != nil || got.Quantity != 0 {
+		t.Fatalf("Get: %+v, %v", got, err)
+	}
+}

@@ -27,7 +27,7 @@ curl localhost:8080/items
 | `GET /items` | every item, sorted by name |
 | `POST /items` | adds an item (`name`, `quantity`, `unit`, optional `expires`), answers 201 with it |
 | `GET /items/{id}` | one item |
-| `POST /items/{id}/consume` | takes `quantity` out of an item, answers with what is left |
+| `POST /items/{id}/consume` | takes `quantity` out of an item, answers with what is left; refuses, with 400 `/problems/invalid`, a quantity greater than what is left |
 | `DELETE /items/{id}` | removes an item, answers 204 |
 | `GET /healthz` | `ok` |
 

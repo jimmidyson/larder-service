@@ -96,6 +96,10 @@ func failed(w http.ResponseWriter, r *http.Request, err error) {
 		problem(w, http.StatusNotFound, problemNotFound, "No such item", "there is no item "+r.PathValue("id"))
 		return
 	}
+	if errors.Is(err, store.ErrNotEnough) {
+		problem(w, http.StatusBadRequest, problemInvalid, "Not enough left", err.Error())
+		return
+	}
 	problem(w, http.StatusInternalServerError, "about:blank", "Internal error", err.Error())
 }
 

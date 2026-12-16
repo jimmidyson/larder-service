@@ -14,6 +14,9 @@ import (
 // ErrNotFound is returned for an id no item has.
 var ErrNotFound = errors.New("no such item")
 
+// ErrNotEnough is returned when a consume asks for more than an item has left.
+var ErrNotEnough = errors.New("not enough left")
+
 // Store holds the items. Its methods are safe for concurrent use.
 type Store struct {
 	mu    sync.Mutex
@@ -78,6 +81,9 @@ func (s *Store) Consume(id string, quantity int) (larder.Item, error) {
 	it, ok := s.items[id]
 	if !ok {
 		return larder.Item{}, ErrNotFound
+	}
+	if quantity > it.Quantity {
+		return larder.Item{}, fmt.Errorf("%w: only %d %s left", ErrNotEnough, it.Quantity, it.Unit)
 	}
 	it.Quantity -= quantity
 	s.items[id] = it
